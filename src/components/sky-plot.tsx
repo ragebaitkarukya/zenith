@@ -63,8 +63,10 @@ export default function SkyPlot({
             const top = pass.path.reduce((a, b) => (b[1] > a[1] ? b : a))
             return { az: top[0], el: top[1], t: top[2] }
         }
-        const f = k * (pass.path.length - 1)
-        const i = Math.min(Math.floor(f), pass.path.length - 2)
+        // The playback position can briefly sit outside 0..1 (or be NaN) when a new pass is swapped in.
+        const kk = Number.isFinite(k) ? Math.min(1, Math.max(0, k)) : 0
+        const f = kk * (pass.path.length - 1)
+        const i = Math.max(0, Math.min(Math.floor(f), pass.path.length - 2))
         const u = f - i
         const [a1, e1, t1] = pass.path[i]
         const [a2, e2, t2] = pass.path[i + 1]
